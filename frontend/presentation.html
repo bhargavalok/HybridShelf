@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HybridShelf — Project Presentation</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy: #0a1628;
+            --navy2: #0f2044;
+            --navy3: #162a50;
+            --gold: #D4AF37;
+            --gold2: #f0cc5a;
+            --white: #ffffff;
+            --muted: #8ca0c0;
+            --green: #34d399;
+            --blue: #60a5fa;
+            --purple: #a78bfa;
+            --orange: #fb923c;
+            --pink: #f472b6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111;
+            color: var(--white);
+        }
+
+        /* ── Controls ── */
+        #controls {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #controls button {
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+
+        #controls button:hover {
+            opacity: .85;
+        }
+
+        #counter {
+            background: rgba(255, 255, 255, .1);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        /* ── Slide wrapper ── */
+        .slides-container {
+            width: 100%;
+        }
+
+        .slide {
+            display: none;
+            width: 1280px;
+            height: 720px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            background: var(--navy);
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        /* ── Common helpers ── */
+        .gold {
+            color: var(--gold);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .5px;
+        }
+
+        .tag-gold {
+            background: rgba(212, 175, 55, .15);
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, .3);
+        }
+
+        .tag-blue {
+            background: rgba(96, 165, 250, .15);
+            color: var(--blue);
+            border: 1px solid rgba(96, 165, 250, .3);
+        }
+
+        .tag-green {
+            background: rgba(52, 211, 153, .15);
+            color: var(--green);
+            border: 1px solid rgba(52, 211, 153, .3);
+        }
+
+        .tag-purple {
+            background: rgba(167, 139, 250, .15);
+            color: var(--purple);
+            border: 1px solid rgba(167, 139, 250, .3);
+        }
+
+        .tag-orange {
+            background: rgba(251, 146, 60, .15);
+            color: var(--orange);
+            border: 1px solid rgba(251, 146, 60, .3);
+        }
+
+        /* ── Decorative corner ── */
+        .corner-decor {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, .12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* ── Slide number badge ── */
+        .slide-num {
+            position: absolute;
+            bottom: 24px;
+            right: 32px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* ── Gold line ── */
+        .gold-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            border-radius: 2px;
+            margin-bottom: 20px;
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 1 — TITLE
+  ════════════════════════════════════════ */
+        #slide1 {
+            flex-direction: row;
+            background: linear-gradient(135deg, #060e1e 0%, #0a1628 50%, #0f1e38 100%);
+        }
+
+        #slide1 .left {
+            width: 58%;
+            padding: 70px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #slide1 .right {
+            width: 42%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #slide1 .brand-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 30px rgba(212, 175, 55, .4));
+        }
+
+        #slide1 h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            line-height: 1.05;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        #slide1 h1 span {
+            color: var(--gold);
+        }
+
+        #slide1 .tagline {
+            font-size: 18px;
+            color: var(--muted);
+            font-weight: 400;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        #slide1 .subtitle {
+            font-size: 15px;
+            color: var(--white);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+        }
+
+        #slide1 .team-box {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(212, 175, 55, .2);
+            border-radius: 16px;
+            padding: 24px 32px;
+        }
+
+        #slide1 .team-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        #slide1 .team-member {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--white);
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #slide1 .team-member::before {
+            content: '👤';
+            font-size: 15px;
+        }
+
+        #slide1 .right-graphic {
+            width: 320px;
+            height: 320px;
+            border: 2px solid rgba(212, 175, 55, .2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #slide1 .right-graphic::before {
+            content: '';
+            position: absolute;
+            inset: 20px;
+            border: 1px solid rgba(212, 175, 55, .1);
+            border-radius: 50%;
+        }
+
+        #slide1 .right-graphic .inner {
+            font-size: 100px;
+            filter: drop-shadow(0 0 40px rgba(212, 175, 55, .5));
+        }
+
+        #slide1 .db-badge {
+            position: absolute;
+            background: var(--navy2);
+            border: 1px solid rgba(212, 175, 55, .3);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        #slide1 .db-badge.mysql {
+            top: 100px;
+            left: 20px;
+            color: #60a5fa;
+        }
+
+        #slide1 .db-badge.mongo {
+            bottom: 100px;
+            right: 20px;
+            color: #34d399;
+        }
+
+        #slide1 .vertical-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, transparent, var(--gold), transparent);
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 2 — PROBLEM STATEMENT
+  ════════════════════════════════════════ */
+        #slide2 {
+            flex-direction: column;
+            padding: 50px 70px;
+            background: linear-gradient(135deg, #060e1e 0%, #0a1628 100%);
+        }
+
+        #slide2 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        #slide2 .problems-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        #slide2 .prob-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 14px;
+            padding: 22px;
+            transition: border-color .2s;
+        }
+
+        #slide2 .prob-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        #slide2 .prob-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 6px;
+            letter-spacing: .3px;
+        }
+
+        #slide2 .prob-desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        #slide2 .arrow {
+            color: var(--green);
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 3 — TECH STACK
+  ════════════════════════════════════════ */
+        #slide3 {
+            flex-direction: column;
+            padding: 50px 70px;
+            background: linear-gradient(135deg, #07101f 0%, #0a1628 100%);
+        }
+
+        #slide3 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        #slide3 .stack-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 28px;
+        }
+
+        #slide3 .stack-card {
+            background: rgba(255, 255, 255, .04);
+            border-radius: 16px;
+            padding: 24px 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, .07);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #slide3 .stack-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        #slide3 .stack-card.c1::after {
+            background: #60a5fa;
+        }
+
+        #slide3 .stack-card.c2::after {
+            background: #f59e0b;
+        }
+
+        #slide3 .stack-card.c3::after {
+            background: #34d399;
+        }
+
+        #slide3 .stack-card.c4::after {
+            background: #f472b6;
+        }
+
+        #slide3 .stack-card.c5::after {
+            background: #a78bfa;
+        }
+
+        #slide3 .stack-card.c6::after {
+            background: #fb923c;
+        }
+
+        #slide3 .stack-card.c7::after {
+            background: #38bdf8;
+        }
+
+        #slide3 .stack-card.c8::after {
+            background: var(--gold);
+        }
+
+        #slide3 .stack-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        #slide3 .stack-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        #slide3 .stack-role {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 4 — HYBRID ARCHITECTURE
+  ════════════════════════════════════════ */
+        #slide4 {
+            flex-direction: column;
+            padding: 50px 70px;
+            background: linear-gradient(135deg, #060e1e 0%, #0a1628 100%);
+        }
+
+        #slide4 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        #slide4 .arch-row {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+            align-items: stretch;
+        }
+
+        #slide4 .arch-box {
+            flex: 1;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #slide4 .arch-box.mysql-box {
+            background: linear-gradient(135deg, rgba(96, 165, 250, .12), rgba(96, 165, 250, .04));
+            border: 1px solid rgba(96, 165, 250, .3);
+        }
+
+        #slide4 .arch-box.mongo-box {
+            background: linear-gradient(135deg, rgba(52, 211, 153, .12), rgba(52, 211, 153, .04));
+            border: 1px solid rgba(52, 211, 153, .3);
+        }
+
+        #slide4 .arch-icon {
+            font-size: 36px;
+            margin-bottom: 14px;
+        }
+
+        #slide4 .arch-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        #slide4 .arch-sub {
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        #slide4 .arch-sub.blue {
+            color: var(--blue);
+        }
+
+        #slide4 .arch-sub.green {
+            color: var(--green);
+        }
+
+        #slide4 .arch-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, .04);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        #slide4 .arch-item .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        #slide4 .dot-blue {
+            background: var(--blue);
+        }
+
+        #slide4 .dot-green {
+            background: var(--green);
+        }
+
+        #slide4 .arch-why {
+            margin-top: auto;
+            padding-top: 16px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.6;
+            border-top: 1px solid rgba(255, 255, 255, .07);
+        }
+
+        #slide4 .vs-box {
+            width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        #slide4 .vs-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(212, 175, 55, .2), rgba(212, 175, 55, .05));
+            border: 2px solid rgba(212, 175, 55, .4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        #slide4 .vs-line {
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(180deg, transparent, rgba(212, 175, 55, .3), transparent);
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 5 — FEATURES
+  ════════════════════════════════════════ */
+        #slide5 {
+            flex-direction: column;
+            padding: 50px 70px;
+            background: linear-gradient(135deg, #07101f 0%, #0a1628 100%);
+        }
+
+        #slide5 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        #slide5 .feat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 26px;
+        }
+
+        #slide5 .feat-row {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        #slide5 .feat-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        #slide5 .feat-emoji {
+            font-size: 22px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        #slide5 .feat-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        #slide5 .feat-desc {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 6 — DATABASE SCHEMA
+  ════════════════════════════════════════ */
+        #slide6 {
+            flex-direction: column;
+            padding: 50px 70px;
+            background: linear-gradient(135deg, #060e1e 0%, #0a1628 100%);
+        }
+
+        #slide6 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        #slide6 .schema-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) 0.8fr 0.8fr;
+            gap: 16px;
+            margin-top: 26px;
+        }
+
+        #slide6 .table-box {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        #slide6 .table-header {
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-align: center;
+        }
+
+        #slide6 .table-header.mysql-h {
+            background: rgba(96, 165, 250, .2);
+            color: var(--blue);
+        }
+
+        #slide6 .table-header.mongo-h {
+            background: rgba(52, 211, 153, .2);
+            color: var(--green);
+        }
+
+        #slide6 .table-body {
+            background: rgba(255, 255, 255, .03);
+        }
+
+        #slide6 .col-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            font-size: 12px;
+        }
+
+        #slide6 .col-key {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        #slide6 .pk {
+            background: rgba(212, 175, 55, .2);
+            color: var(--gold);
+        }
+
+        #slide6 .fk {
+            background: rgba(251, 146, 60, .2);
+            color: var(--orange);
+        }
+
+        #slide6 .col-name {
+            font-weight: 500;
+        }
+
+        #slide6 .col-type {
+            color: var(--muted);
+            margin-left: auto;
+            font-size: 11px;
+            font-style: italic;
+        }
+
+        #slide6 .rel-box {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(212, 175, 55, .2);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #slide6 .rel-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        #slide6 .rel-item {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        #slide6 .rel-item strong {
+            color: var(--white);
+            display: block;
+            font-size: 12px;
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 7 — SECURITY & API
+  ════════════════════════════════════════ */
+        #slide7 {
+            flex-direction: row;
+            padding: 50px 60px;
+            gap: 40px;
+            background: linear-gradient(135deg, #07101f 0%, #0a1628 100%);
+        }
+
+        #slide7 .left {
+            flex: 1;
+        }
+
+        #slide7 .right {
+            flex: 1;
+        }
+
+        #slide7 h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            margin-bottom: 8px;
+        }
+
+        #slide7 h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 16px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        #slide7 .sec-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .07);
+        }
+
+        #slide7 .sec-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        #slide7 .sec-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        #slide7 .sec-desc {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        #slide7 .api-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .06);
+            font-size: 12px;
+        }
+
+        #slide7 .method {
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        #slide7 .get {
+            background: rgba(52, 211, 153, .2);
+            color: var(--green);
+        }
+
+        #slide7 .post {
+            background: rgba(96, 165, 250, .2);
+            color: var(--blue);
+        }
+
+        #slide7 .put {
+            background: rgba(251, 146, 60, .2);
+            color: var(--orange);
+        }
+
+        #slide7 .del {
+            background: rgba(244, 114, 182, .2);
+            color: var(--pink);
+        }
+
+        #slide7 .api-path {
+            font-family: monospace;
+            color: var(--white);
+            font-size: 12px;
+        }
+
+        #slide7 .api-desc {
+            color: var(--muted);
+            margin-left: auto;
+            font-size: 11px;
+        }
+
+        #slide7 .divider {
+            width: 1px;
+            background: rgba(255, 255, 255, .08);
+            margin: 0;
+            align-self: stretch;
+        }
+
+        /* ════════════════════════════════════════
+     SLIDE 8 — THANK YOU
+  ════════════════════════════════════════ */
+        #slide8 {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #060e1e 0%, #0a1628 60%, #0f2044 100%);
+        }
+
+        #slide8 .big-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 0 40px rgba(212, 175, 55, .5));
+        }
+
+        #slide8 h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        #slide8 h1 span {
+            color: var(--gold);
+        }
+
+        #slide8 .tagline {
+            font-size: 22px;
+            color: var(--muted);
+            margin-bottom: 48px;
+            font-style: italic;
+        }
+
+        #slide8 .summary-row {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #slide8 .sum-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 40px;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        #slide8 .sum-chip .num {
+            color: var(--gold);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        #slide8 .team-final {
+            display: flex;
+            gap: 30px;
+        }
+
+        #slide8 .tm {
+            background: rgba(212, 175, 55, .08);
+            border: 1px solid rgba(212, 175, 55, .25);
+            border-radius: 16px;
+            padding: 18px 36px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        #slide8 .tm .role {
+            font-size: 12px;
+            color: var(--gold);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        #slide8 .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(212, 175, 55, .06);
+            pointer-events: none;
+        }
+
+        @media print {
+            #controls {
+                display: none;
+            }
+
+            .slide {
+                display: flex !important;
+                page-break-after: always;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Controls -->
+    <div id="controls">
+        <button onclick="prevSlide()">◀ Prev</button>
+        <span id="counter">1 / 8</span>
+        <button onclick="nextSlide()">Next ▶</button>
+    </div>
+
+    <div class="slides-container">
+
+        <!-- ══════════════════════════════════════
+     SLIDE 1 — TITLE
+══════════════════════════════════════ -->
+        <div class="slide active" id="slide1">
+            <div class="vertical-bar"></div>
+            <div class="left">
+                <div class="gold-line"></div>
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+                    <span style="font-size:42px;">🗂️</span>
+                    <div>
+                        <div
+                            style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:4px;">
+                            DBMS Mini Project</div>
+                    </div>
+                </div>
+                <h1>Hybrid<span>Shelf</span></h1>
+                <p class="tagline">"Every Book. Every Borrower. One Place."</p>
+                <p class="subtitle">Hybrid Library Management System</p>
+                <div class="team-box">
+                    <div class="team-label">👥 Team Members</div>
+                    <div class="team-member">Alok Bhargav</div>
+                    <div class="team-member">Aayush Kumar</div>
+                </div>
+            </div>
+            <div class="right">
+                <div class="corner-decor" style="top:-80px;right:-80px;"></div>
+                <div class="right-graphic">
+                    <div class="inner">📚</div>
+                </div>
+                <div class="db-badge mysql">🐬 MySQL</div>
+                <div class="db-badge mongo">🍃 MongoDB</div>
+                <div style="margin-top:28px;text-align:center;">
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                        <span class="tag tag-blue">Node.js</span>
+                        <span class="tag tag-green">Express</span>
+                        <span class="tag tag-gold">JWT Auth</span>
+                        <span class="tag tag-purple">bcrypt</span>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-num">01 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 2 — PROBLEM STATEMENT
+══════════════════════════════════════ -->
+        <div class="slide" id="slide2">
+            <div class="corner-decor" style="top:-100px;right:-100px;"></div>
+            <div class="gold-line"></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">
+                <span style="font-size:32px;">🏫</span>
+                <div>
+                    <div
+                        style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;">
+                        Real-World Problem</div>
+                    <h2>Why Does HybridShelf Exist?</h2>
+                </div>
+            </div>
+            <div class="muted" style="font-size:14px;margin-bottom:4px;">College libraries face multiple operational
+                challenges daily. HybridShelf solves them all.</div>
+            <div class="problems-grid">
+                <div class="prob-card">
+                    <div class="prob-icon">📋</div>
+                    <div class="prob-title">No Digital Borrow Tracking</div>
+                    <div class="prob-desc">Librarians use manual registers to track who borrowed what — error-prone and
+                        slow.</div>
+                    <div class="arrow">✅ Every borrow logged with date, user & due date</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">⏰</div>
+                    <div class="prob-title">Students Forget Due Dates</div>
+                    <div class="prob-desc">No reminders mean students return books late, causing books to be unavailable
+                        for others.</div>
+                    <div class="arrow">✅ 14-day due date shown on every borrow</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">💸</div>
+                    <div class="prob-title">Manual Fine Calculation</div>
+                    <div class="prob-desc">Librarians manually calculate overdue fines — mistakes happen and fines are
+                        often waived unfairly.</div>
+                    <div class="arrow">✅ Auto-calculated ₹5/day on return</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">📢</div>
+                    <div class="prob-title">Notices Lost on Paper Boards</div>
+                    <div class="prob-desc">Important announcements on physical boards are missed by most students.</div>
+                    <div class="arrow">✅ Digital notice board visible to all instantly</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">📚</div>
+                    <div class="prob-title">No Book Availability Info</div>
+                    <div class="prob-desc">Students physically visit the library only to find a book is unavailable.
+                    </div>
+                    <div class="arrow">✅ Real-time copy count, updated on borrow/return</div>
+                </div>
+                <div class="prob-card">
+                    <div class="prob-icon">🔓</div>
+                    <div class="prob-title">Insecure Login Systems</div>
+                    <div class="prob-desc">Existing systems store passwords in plain text, making them vulnerable to
+                        data breaches.</div>
+                    <div class="arrow">✅ bcrypt hashing + JWT token authentication</div>
+                </div>
+            </div>
+            <div class="slide-num">02 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 3 — TECH STACK
+══════════════════════════════════════ -->
+        <div class="slide" id="slide3">
+            <div class="corner-decor" style="bottom:-80px;left:-80px;"></div>
+            <div class="gold-line"></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">
+                <span style="font-size:32px;">⚙️</span>
+                <div>
+                    <div
+                        style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;">
+                        Technology</div>
+                    <h2>Tech Stack Used</h2>
+                </div>
+            </div>
+            <div class="muted" style="font-size:14px;margin-bottom:4px;">A carefully chosen set of industry-standard
+                technologies, each serving a specific purpose.</div>
+            <div class="stack-grid">
+                <div class="stack-card c1">
+                    <div class="stack-icon">🟢</div>
+                    <div class="stack-name" style="color:#60a5fa;">Node.js</div>
+                    <div class="stack-role">Backend runtime — runs JavaScript on the server</div>
+                </div>
+                <div class="stack-card c2">
+                    <div class="stack-icon">🚂</div>
+                    <div class="stack-name" style="color:#f59e0b;">Express.js</div>
+                    <div class="stack-role">Web framework — handles routing and API endpoints</div>
+                </div>
+                <div class="stack-card c3">
+                    <div class="stack-icon">🐬</div>
+                    <div class="stack-name" style="color:#34d399;">MySQL</div>
+                    <div class="stack-role">Relational DB — stores users, books, borrow records</div>
+                </div>
+                <div class="stack-card c4">
+                    <div class="stack-icon">🍃</div>
+                    <div class="stack-name" style="color:#f472b6;">MongoDB</div>
+                    <div class="stack-role">Document DB — stores reviews and notices (NoSQL)</div>
+                </div>
+                <div class="stack-card c5">
+                    <div class="stack-icon">🎫</div>
+                    <div class="stack-name" style="color:#a78bfa;">JWT</div>
+                    <div class="stack-role">JSON Web Tokens — stateless authentication system</div>
+                </div>
+                <div class="stack-card c6">
+                    <div class="stack-icon">🔒</div>
+                    <div class="stack-name" style="color:#fb923c;">bcrypt</div>
+                    <div class="stack-role">Password hashing — secure irreversible encryption</div>
+                </div>
+                <div class="stack-card c7">
+                    <div class="stack-icon">📄</div>
+                    <div class="stack-name" style="color:#38bdf8;">HTML + CSS</div>
+                    <div class="stack-role">Frontend structure and premium dark navy/gold design</div>
+                </div>
+                <div class="stack-card c8">
+                    <div class="stack-icon">⚡</div>
+                    <div class="stack-name" style="color:var(--gold);">Vanilla JS</div>
+                    <div class="stack-role">SPA logic, API calls, JWT handling, UI rendering</div>
+                </div>
+            </div>
+            <div class="slide-num">03 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 4 — HYBRID ARCHITECTURE
+══════════════════════════════════════ -->
+        <div class="slide" id="slide4">
+            <div class="corner-decor" style="top:-100px;right:-50px;"></div>
+            <div class="gold-line"></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">
+                <span style="font-size:32px;">🔀</span>
+                <div>
+                    <div
+                        style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;">
+                        Core DBMS Concept</div>
+                    <h2>Why Hybrid Architecture?</h2>
+                </div>
+            </div>
+            <div class="muted" style="font-size:14px;">The key insight: use the <strong
+                    style="color:var(--white);">right database for the right data</strong>. Not every problem needs SQL,
+                not every problem needs NoSQL.</div>
+            <div class="arch-row">
+                <div class="arch-box mysql-box">
+                    <div class="arch-icon">🐬</div>
+                    <div class="arch-name">MySQL — Relational Database</div>
+                    <div class="arch-sub blue">Structured Data with Relationships</div>
+                    <div class="arch-item">
+                        <div class="dot dot-blue"></div>👤 Users — fixed schema, unique email
+                    </div>
+                    <div class="arch-item">
+                        <div class="dot dot-blue"></div>📚 Books — catalog with copy count
+                    </div>
+                    <div class="arch-item">
+                        <div class="dot dot-blue"></div>📋 Borrow Records — FK to users + books
+                    </div>
+                    <div class="arch-why">
+                        ✅ ACID transactions (borrow = update copies + insert record atomically)<br>
+                        ✅ JOIN queries for dashboard stats<br>
+                        ✅ Foreign keys enforce data integrity<br>
+                        ✅ Parameterized queries prevent SQL injection
+                    </div>
+                </div>
+                <div class="vs-box">
+                    <div class="vs-line"></div>
+                    <div class="vs-circle">+</div>
+                    <div class="vs-line"></div>
+                </div>
+                <div class="arch-box mongo-box">
+                    <div class="arch-icon">🍃</div>
+                    <div class="arch-name">MongoDB — Document Database</div>
+                    <div class="arch-sub green">Flexible / Schema-less Data</div>
+                    <div class="arch-item">
+                        <div class="dot dot-green"></div>⭐ Reviews — variable length, star ratings
+                    </div>
+                    <div class="arch-item">
+                        <div class="dot dot-green"></div>📢 Notices — freeform announcements
+                    </div>
+                    <div class="arch-item">
+                        <div class="dot dot-green"></div>🔮 Future fields can be added anytime
+                    </div>
+                    <div class="arch-why">
+                        ✅ No schema migrations needed when adding fields<br>
+                        ✅ Simple queries (no JOINs required)<br>
+                        ✅ Stores soft references to MySQL IDs (bookId, userId)<br>
+                        ✅ Mongoose adds optional validation on top
+                    </div>
+                </div>
+            </div>
+            <div class="slide-num">04 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 5 — FEATURES
+══════════════════════════════════════ -->
+        <div class="slide" id="slide5">
+            <div class="corner-decor" style="bottom:-80px;right:-80px;"></div>
+            <div class="gold-line"></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">
+                <span style="font-size:32px;">✨</span>
+                <div>
+                    <div
+                        style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;">
+                        Functionality</div>
+                    <h2>Key Features</h2>
+                </div>
+            </div>
+            <div class="feat-grid">
+                <div class="feat-row">
+                    <div class="feat-item">
+                        <div class="feat-emoji">🔐</div>
+                        <div>
+                            <div class="feat-title">Secure Authentication</div>
+                            <div class="feat-desc">Register/login with bcrypt-hashed passwords. JWT tokens expire after
+                                8 hours. Session persists via localStorage.</div>
+                        </div>
+                    </div>
+                    <div class="feat-item">
+                        <div class="feat-emoji">📚</div>
+                        <div>
+                            <div class="feat-title">Book Catalog with Search & Filter</div>
+                            <div class="feat-desc">Browse all books with genre-colored cards. Search by title/author.
+                                Filter by genre. Debounced search for smooth UX.</div>
+                        </div>
+                    </div>
+                    <div class="feat-item">
+                        <div class="feat-emoji">🔄</div>
+                        <div>
+                            <div class="feat-title">Borrow & Return System</div>
+                            <div class="feat-desc">Students borrow books with a 14-day due date. Return updates copy
+                                count. Prevents duplicate borrowing of the same book.</div>
+                        </div>
+                    </div>
+                    <div class="feat-item">
+                        <div class="feat-emoji">💰</div>
+                        <div>
+                            <div class="feat-title">Automatic Fine Calculation</div>
+                            <div class="feat-desc">₹5 per day overdue, auto-calculated at return time. Shows fine amount
+                                to student. Recorded in borrow history.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feat-row">
+                    <div class="feat-item">
+                        <div class="feat-emoji">👮</div>
+                        <div>
+                            <div class="feat-title">Role-Based Access Control</div>
+                            <div class="feat-desc">Students browse and borrow. Librarians manage books, post notices,
+                                view all active borrows. Enforced by JWT middleware.</div>
+                        </div>
+                    </div>
+                    <div class="feat-item">
+                        <div class="feat-emoji">📢</div>
+                        <div>
+                            <div class="feat-title">Digital Notice Board</div>
+                            <div class="feat-desc">Librarians post announcements (stored in MongoDB). All students see
+                                notices instantly. Librarians can delete old ones.</div>
+                        </div>
+                    </div>
+                    <div class="feat-item">
+                        <div class="feat-emoji">⭐</div>
+                        <div>
+                            <div class="feat-title">Star Ratings & Reviews</div>
+                            <div class="feat-desc">Students rate books 1–5 stars and write reviews (stored in MongoDB).
+                                One review per student per book — updates on re-submit.</div>
+                        </div>
+                    </div>
+                    <div class="feat-item">
+                        <div class="feat-emoji">📊</div>
+                        <div>
+                            <div class="feat-title">Live Dashboard Stats</div>
+                            <div class="feat-desc">Total Titles, Available Copies, Books Borrowed — pulled in real-time.
+                                Students see their own borrows and fines.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-num">05 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 6 — DATABASE SCHEMA
+══════════════════════════════════════ -->
+        <div class="slide" id="slide6">
+            <div class="corner-decor" style="top:-100px;left:-100px;"></div>
+            <div class="gold-line"></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px;">
+                <span style="font-size:32px;">🗄️</span>
+                <div>
+                    <div
+                        style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;">
+                        Data Design</div>
+                    <h2>Database Schema</h2>
+                </div>
+            </div>
+            <div class="muted" style="font-size:13px;margin-bottom:4px;">
+                <span style="color:var(--blue);font-weight:600;">■ MySQL</span> &nbsp;&nbsp; <span
+                    style="color:var(--green);font-weight:600;">■ MongoDB</span> &nbsp;&nbsp;
+                <span style="color:var(--gold);font-weight:700;">PK</span> = Primary Key &nbsp; <span
+                    style="color:var(--orange);font-weight:700;">FK</span> = Foreign Key
+            </div>
+            <div class="schema-grid">
+                <div class="table-box">
+                    <div class="table-header mysql-h">🐬 USERS</div>
+                    <div class="table-body">
+                        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span
+                                class="col-type">INT</span></div>
+                        <div class="col-row"><span class="col-name">name</span><span class="col-type">VARCHAR</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">email</span><span class="col-type">UNIQUE</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">password</span><span class="col-type">bcrypt</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">role</span><span class="col-type">ENUM</span></div>
+                        <div class="col-row"><span class="col-name">created_at</span><span
+                                class="col-type">DATETIME</span></div>
+                    </div>
+                </div>
+                <div class="table-box">
+                    <div class="table-header mysql-h">🐬 BOOKS</div>
+                    <div class="table-body">
+                        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span
+                                class="col-type">INT</span></div>
+                        <div class="col-row"><span class="col-name">title</span><span class="col-type">VARCHAR</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">author</span><span class="col-type">VARCHAR</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">genre</span><span class="col-type">VARCHAR</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">copies</span><span class="col-type">INT</span></div>
+                        <div class="col-row"><span class="col-name">isbn / year</span><span
+                                class="col-type">VARCHAR/INT</span></div>
+                    </div>
+                </div>
+                <div class="table-box">
+                    <div class="table-header mysql-h">🐬 BORROW_RECORDS</div>
+                    <div class="table-body">
+                        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span
+                                class="col-type">INT</span></div>
+                        <div class="col-row"><span class="col-key fk">FK</span><span
+                                class="col-name">user_id</span><span class="col-type">→ users</span></div>
+                        <div class="col-row"><span class="col-key fk">FK</span><span
+                                class="col-name">book_id</span><span class="col-type">→ books</span></div>
+                        <div class="col-row"><span class="col-name">borrowed_at</span><span
+                                class="col-type">DATETIME</span></div>
+                        <div class="col-row"><span class="col-name">due_date</span><span class="col-type">+14
+                                days</span></div>
+                        <div class="col-row"><span class="col-name">fine_amount</span><span
+                                class="col-type">DECIMAL</span></div>
+                    </div>
+                </div>
+                <div class="table-box">
+                    <div class="table-header mongo-h">🍃 REVIEWS</div>
+                    <div class="table-body">
+                        <div class="col-row"><span class="col-name">_id</span><span class="col-type">ObjectId</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">bookId</span><span class="col-type">ref→MySQL</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">userId</span><span class="col-type">ref→MySQL</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">rating</span><span class="col-type">1–5</span></div>
+                        <div class="col-row"><span class="col-name">review</span><span class="col-type">String</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-box">
+                    <div class="table-header mongo-h">🍃 NOTICES</div>
+                    <div class="table-body">
+                        <div class="col-row"><span class="col-name">_id</span><span class="col-type">ObjectId</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">title</span><span class="col-type">String</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">message</span><span class="col-type">String</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">postedBy</span><span class="col-type">String</span>
+                        </div>
+                        <div class="col-row"><span class="col-name">createdAt</span><span class="col-type">Date</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-num">06 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 7 — SECURITY & API
+══════════════════════════════════════ -->
+        <div class="slide" id="slide7">
+            <div class="left">
+                <div class="gold-line"></div>
+                <div
+                    style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">
+                    Protection</div>
+                <h2>Security</h2>
+                <div style="margin-top:18px;">
+                    <div class="sec-item">
+                        <div class="sec-icon">🔒</div>
+                        <div>
+                            <div class="sec-title">bcrypt Password Hashing</div>
+                            <div class="sec-desc">Passwords hashed with salt (10 rounds). Even if DB is breached,
+                                passwords can't be read.</div>
+                        </div>
+                    </div>
+                    <div class="sec-item">
+                        <div class="sec-icon">🎫</div>
+                        <div>
+                            <div class="sec-title">JWT Authentication</div>
+                            <div class="sec-desc">Every API request requires a signed token. Token contains user ID +
+                                role. Expires in 8 hours.</div>
+                        </div>
+                    </div>
+                    <div class="sec-item">
+                        <div class="sec-icon">👮</div>
+                        <div>
+                            <div class="sec-title">Role-Based Middleware</div>
+                            <div class="sec-desc">verifyToken + requireLibrarian guards protect all sensitive routes.
+                                Students can't access librarian endpoints.</div>
+                        </div>
+                    </div>
+                    <div class="sec-item">
+                        <div class="sec-icon">💉</div>
+                        <div>
+                            <div class="sec-title">SQL Injection Prevention</div>
+                            <div class="sec-desc">All MySQL queries use parameterized placeholders (?). User input is
+                                never embedded directly in SQL.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="right">
+                <div class="gold-line"></div>
+                <div
+                    style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">
+                    Endpoints</div>
+                <h2>API Routes</h2>
+                <div style="margin-top:18px;">
+                    <div class="api-item"><span class="method post">POST</span><span
+                            class="api-path">/register</span><span class="api-desc">Create account</span></div>
+                    <div class="api-item"><span class="method post">POST</span><span class="api-path">/login</span><span
+                            class="api-desc">Get JWT token</span></div>
+                    <div class="api-item"><span class="method get">GET</span><span class="api-path">/books</span><span
+                            class="api-desc">All books (+ search/filter)</span></div>
+                    <div class="api-item"><span class="method post">POST</span><span class="api-path">/books</span><span
+                            class="api-desc">Add book (librarian)</span></div>
+                    <div class="api-item"><span class="method del">DEL</span><span
+                            class="api-path">/books/:id</span><span class="api-desc">Remove book (librarian)</span>
+                    </div>
+                    <div class="api-item"><span class="method post">POST</span><span
+                            class="api-path">/borrow/:id</span><span class="api-desc">Borrow a book</span></div>
+                    <div class="api-item"><span class="method put">PUT</span><span
+                            class="api-path">/return/:id</span><span class="api-desc">Return + calculate fine</span>
+                    </div>
+                    <div class="api-item"><span class="method get">GET</span><span
+                            class="api-path">/my-borrows</span><span class="api-desc">Student history</span></div>
+                    <div class="api-item"><span class="method get">GET</span><span class="api-path">/stats</span><span
+                            class="api-desc">Dashboard statistics</span></div>
+                    <div class="api-item"><span class="method post">POST</span><span
+                            class="api-path">/reviews</span><span class="api-desc">Submit star review</span></div>
+                    <div class="api-item"><span class="method post">POST</span><span
+                            class="api-path">/notices</span><span class="api-desc">Post notice (librarian)</span></div>
+                </div>
+            </div>
+            <div class="slide-num">07 / 08</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SLIDE 8 — THANK YOU
+══════════════════════════════════════ -->
+        <div class="slide" id="slide8">
+            <div class="ring" style="width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+            <div class="ring"
+                style="width:450px;height:450px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(212,175,55,.08);">
+            </div>
+            <div class="big-icon">🗂️</div>
+            <h1>Thank <span>You!</span></h1>
+            <p class="tagline">"Every Book. Every Borrower. One Place."</p>
+            <div class="summary-row">
+                <div class="sum-chip"><span class="num">2</span> Databases</div>
+                <div class="sum-chip"><span class="num">15+</span> API Routes</div>
+                <div class="sum-chip"><span class="num">8</span> Core Features</div>
+                <div class="sum-chip"><span class="num">100%</span> Verified ✅</div>
+            </div>
+            <div class="team-final">
+                <div class="tm">
+                    <div class="role">Team Member</div>
+                    👤 Alok Bhargav
+                </div>
+                <div class="tm">
+                    <div class="role">Team Member</div>
+                    👤 Aayush Kumar
+                </div>
+            </div>
+            <div style="margin-top:24px;font-size:13px;color:var(--muted);">DBMS Mini Project &nbsp;·&nbsp; HybridShelf
+                &nbsp;·&nbsp; Node.js + MySQL + MongoDB</div>
+            <div class="slide-num">08 / 08</div>
+        </div>
+
+    </div><!-- end slides-container -->
+
+    <script>
+        let current = 1;
+        const total = 8;
+
+        function showSlide(n) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slide' + n).classList.add('active');
+            document.getElementById('counter').textContent = n + ' / ' + total;
+            current = n;
+        }
+
+        function nextSlide() {
+            if (current < total) showSlide(current + 1);
+        }
+
+        function prevSlide() {
+            if (current > 1) showSlide(current - 1);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+
+</html>

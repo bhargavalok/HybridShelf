@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HybridShelf — College Library Management System</title>
+    <meta name="description"
+        content="HybridShelf — A modern hybrid library management system for college students and librarians. Borrow books, track due dates, and pay fines online." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ═══════════════════ TOAST CONTAINER ═══════════════════ -->
+    <div id="toastContainer" aria-live="polite"></div>
+
+    <!-- ═══════════════════ AUTH PAGE ═══════════════════ -->
+    <div id="authPage" class="auth-page">
+        <div class="auth-left">
+            <div class="auth-brand">
+                <span class="auth-brand-icon">🗂️</span>
+                <h1 class="auth-brand-name">HybridShelf</h1>
+                <p class="auth-brand-tagline">Every Book. Every Borrower. One Place.</p>
+            </div>
+            <div class="auth-features">
+                <div class="auth-feature"><span>🔍</span><span>Search &amp; browse 1000+ books</span></div>
+                <div class="auth-feature"><span>📅</span><span>Track due dates &amp; avoid fines</span></div>
+                <div class="auth-feature"><span>📢</span><span>Never miss a library notice</span></div>
+                <div class="auth-feature"><span>⭐</span><span>Rate &amp; review books you've read</span></div>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div class="auth-card">
+                <!-- TAB SWITCHER -->
+                <div class="auth-tabs" role="tablist">
+                    <button id="tabLogin" class="auth-tab active" role="tab" onclick="showTab('login')">Sign In</button>
+                    <button id="tabRegister" class="auth-tab" role="tab" onclick="showTab('register')">Register</button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" class="auth-form" onsubmit="login(event)" novalidate>
+                    <div class="form-group">
+                        <label for="lemail">Email Address</label>
+                        <input id="lemail" type="email" placeholder="you@college.edu" autocomplete="email" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="lpass">Password</label>
+                        <div class="input-icon-wrap">
+                            <input id="lpass" type="password" placeholder="Enter your password"
+                                autocomplete="current-password" required />
+                            <button type="button" class="toggle-pass" onclick="togglePass('lpass', this)" tabindex="-1"
+                                aria-label="Show password">👁</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full" id="loginBtn">
+                        <span class="btn-text">Sign In</span>
+                        <span class="btn-loader" style="display:none">⟳</span>
+                    </button>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" class="auth-form" style="display:none" onsubmit="register(event)" novalidate>
+                    <div class="form-group">
+                        <label for="rname">Full Name</label>
+                        <input id="rname" type="text" placeholder="Your full name" autocomplete="name" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="remail">Email Address</label>
+                        <input id="remail" type="email" placeholder="you@college.edu" autocomplete="email" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="rpass">Password</label>
+                        <div class="input-icon-wrap">
+                            <input id="rpass" type="password" placeholder="Min. 6 characters"
+                                autocomplete="new-password" required />
+                            <button type="button" class="toggle-pass" onclick="togglePass('rpass', this)" tabindex="-1"
+                                aria-label="Show password">👁</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="rrole">I am a</label>
+                        <select id="rrole" onchange="toggleStudentFields(this.value)">
+                            <option value="student">Student</option>
+                            <option value="librarian">Librarian</option>
+                        </select>
+                    </div>
+                    <div id="studentFields">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rbranch">Branch</label>
+                                <input id="rbranch" type="text" placeholder="e.g. CSE, ECE, ME" />
+                            </div>
+                            <div class="form-group">
+                                <label for="rsemester">Semester</label>
+                                <select id="rsemester">
+                                    <option value="">Select Semester</option>
+                                    <option value="1">1st Semester</option>
+                                    <option value="2">2nd Semester</option>
+                                    <option value="3">3rd Semester</option>
+                                    <option value="4">4th Semester</option>
+                                    <option value="5">5th Semester</option>
+                                    <option value="6">6th Semester</option>
+                                    <option value="7">7th Semester</option>
+                                    <option value="8">8th Semester</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full" id="registerBtn">
+                        <span class="btn-text">Create Account</span>
+                        <span class="btn-loader" style="display:none">⟳</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ MAIN APP ═══════════════════ -->
+    <div id="mainApp" style="display:none">
+
+        <!-- NAVBAR -->
+        <div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
+        <nav class="navbar" id="navbar">
+            <div class="nav-brand">
+                <span>🗂️</span>
+                <span class="nav-brand-text">HybridShelf</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="#" class="nav-link active" id="navDashboard"
+                    onclick="navigateTo('dashboard', event); closeNav()">Dashboard</a>
+                <a href="#" class="nav-link" id="navCatalog" onclick="navigateTo('catalog', event); closeNav()">Book Catalog</a>
+                <a href="#" class="nav-link" id="navMyBooks" onclick="navigateTo('mybooks', event); closeNav()">My Books</a>
+                <a href="#" class="nav-link" id="navNotices" onclick="navigateTo('notices', event); closeNav()">Notice Board</a>
+                <a href="#" class="nav-link librarian-only" id="navManage" onclick="navigateTo('manage', event); closeNav()"
+                    style="display:none">Manage</a>
+            </div>
+            <div class="nav-user">
+                <button class="nav-hamburger" id="navHamburger" onclick="toggleNav()" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+                <div class="nav-user-info" id="navUserInfo">
+                    <span class="nav-avatar" id="navAvatar">?</span>
+                    <div class="nav-user-details">
+                        <span class="nav-user-name" id="navUserName">User</span>
+                        <span class="nav-user-role" id="navUserRole">student</span>
+                    </div>
+                </div>
+                <button class="btn-logout" id="logoutBtn" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+
+        <!-- PAGE: DASHBOARD -->
+        <section id="pageDashboard" class="page active-page">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title" id="dashWelcome">Welcome back!</h2>
+                    <p class="page-subtitle">Here's what's happening in your library today.</p>
+                </div>
+            </div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card stat-blue">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statTotalBooks">—</span>
+                        <span class="stat-label">Total Titles</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-green">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statAvailable">—</span>
+                        <span class="stat-label">Available Copies</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-amber">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statBorrowed">—</span>
+                        <span class="stat-label" id="statBorrowedLabel">Currently Borrowed</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-red" id="statFineCard">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="statFine">₹0</span>
+                        <span class="stat-label">Total Fines Paid</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick recent borrows / notices preview on dashboard -->
+            <div class="dashboard-grid">
+                <div class="dash-widget">
+                    <h3 class="widget-title">📢 Recent Notices</h3>
+                    <div id="dashNotices" class="dash-notices-list">
+                        <p class="empty-msg">No notices yet.</p>
+                    </div>
+                </div>
+                <div class="dash-widget">
+                    <h3 class="widget-title" id="dashActivityTitle">📖 My Recent Activity</h3>
+                    <div id="dashActivity" class="dash-activity-list">
+                        <p class="empty-msg">No activity yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: BOOK CATALOG -->
+        <section id="pageCatalog" class="page" style="display:none">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Book Catalog</h2>
+                    <p class="page-subtitle">Browse and borrow from our collection.</p>
+                </div>
+            </div>
+            <div class="catalog-controls">
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input id="searchInput" type="text" placeholder="Search by title or author…"
+                        oninput="debounceSearch()" />
+                </div>
+                <select id="genreFilter" onchange="loadBooks()" class="genre-select">
+                    <option value="all">All Genres</option>
+                </select>
+            </div>
+            <div class="books-grid" id="booksGrid">
+                <p class="empty-msg" style="grid-column:1/-1">Loading books…</p>
+            </div>
+        </section>
+
+        <!-- PAGE: MY BOOKS -->
+        <section id="pageMybooks" class="page" style="display:none">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">My Borrowed Books</h2>
+                    <p class="page-subtitle">Track your active borrows, requests, and return history.</p>
+                </div>
+            </div>
+            <div class="tabs-secondary">
+                <button class="tab-sec active" id="activeTab" onclick="switchBorrowTab('active', event)">Active Borrows</button>
+                <button class="tab-sec" id="requestsTab" onclick="switchBorrowTab('requests', event)">My Requests</button>
+                <button class="tab-sec" id="historyTab" onclick="switchBorrowTab('history', event)">History</button>
+            </div>
+            <div id="activeBorrows" class="borrow-section"></div>
+            <div id="myRequestsSection" class="borrow-section" style="display:none"></div>
+            <div id="historyBorrows" class="borrow-section" style="display:none"></div>
+        </section>
+
+        <!-- PAGE: NOTICES -->
+        <section id="pageNotices" class="page" style="display:none">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Notice Board</h2>
+                    <p class="page-subtitle">Important announcements from the library.</p>
+                </div>
+            </div>
+            <div id="noticesListFull" class="notices-grid">
+                <p class="empty-msg">No notices posted yet.</p>
+            </div>
+        </section>
+
+        <!-- PAGE: LIBRARIAN MANAGE -->
+        <section id="pageManage" class="page" style="display:none">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">Librarian Panel</h2>
+                    <p class="page-subtitle">Manage books, approve requests, and view all students.</p>
+                </div>
+            </div>
+            <div class="manage-grid">
+                <!-- Add Book -->
+                <div class="manage-card">
+                    <h3>➕ Add New Book</h3>
+                    <form id="addBookForm" onsubmit="addBook(event)">
+                        <div class="form-row">
+                            <div class="form-group"><label>Title *</label><input id="btitle" placeholder="Book title" required /></div>
+                            <div class="form-group"><label>Author *</label><input id="bauthor" placeholder="Author name" required /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Genre</label><input id="bgenre" placeholder="e.g. Technology, Fiction" /></div>
+                            <div class="form-group"><label>ISBN</label><input id="bisbn" placeholder="978-..." /></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Year</label><input id="byear" type="number" placeholder="2024" /></div>
+                            <div class="form-group"><label>Copies</label><input id="bcopies" type="number" placeholder="1" min="1" value="1" /></div>
+                        </div>
+                        <div class="form-group"><label>Description</label><textarea id="bdesc" placeholder="Brief description…" rows="2"></textarea></div>
+                        <button type="submit" class="btn-primary">Add Book</button>
+                    </form>
+                </div>
+
+                <!-- Post Notice -->
+                <div class="manage-card">
+                    <h3>📢 Post Announcement</h3>
+                    <form id="noticeForm" onsubmit="postNotice(event)">
+                        <div class="form-group"><label>Title</label><input id="ntitle" placeholder="Notice title" required /></div>
+                        <div class="form-group"><label>Message</label><textarea id="nmsg" placeholder="Write announcement here…" rows="4" required></textarea></div>
+                        <button type="submit" class="btn-primary">Post Notice</button>
+                    </form>
+                </div>
+
+                <!-- Pending Borrow Requests -->
+                <div class="manage-card full-width">
+                    <h3>📬 Pending Borrow Requests <span id="pendingBadge" class="pending-count-badge" style="display:none"></span></h3>
+                    <div id="borrowRequestsWrap"></div>
+                </div>
+
+                <!-- Active Borrows Table (Grouped by Student) -->
+                <div class="manage-card full-width">
+                    <h3>📋 Active Borrows by Student</h3>
+                    <div id="allBorrowsTable"></div>
+                </div>
+
+                <!-- Registered Students List -->
+                <div class="manage-card full-width">
+                    <h3>🎓 Registered Students</h3>
+                    <div class="table-wrap" id="studentsTable"></div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /mainApp -->
+
+    <!-- ═══════════════════ BOOK DETAIL MODAL ═══════════════════ -->
+    <div id="bookModal" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+        <div class="modal-box" role="dialog" aria-modal="true">
+            <button class="modal-close" onclick="closeModalBtn()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      function toggleNav() {
+        const links = document.getElementById('navLinks');
+        const btn   = document.getElementById('navHamburger');
+        const overlay = document.getElementById('navOverlay');
+        if (!links) return;
+        links.classList.toggle('open');
+        btn.classList.toggle('open');
+        overlay.classList.toggle('show');
+      }
+      function closeNav() {
+        const links = document.getElementById('navLinks');
+        const btn   = document.getElementById('navHamburger');
+        const overlay = document.getElementById('navOverlay');
+        if (!links) return;
+        links.classList.remove('open');
+        btn.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+      window.addEventListener('resize', () => { if (window.innerWidth > 900) closeNav(); });
+    </script>
+</body>
+
+</html>
